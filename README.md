@@ -12,10 +12,11 @@ This SDK is designed to automatically add user audiences (targeting parameters) 
 
 - [Requirements](#requirements)
 - [Installation](#installation)
-- [Initialization](#initialization)
+- [Initialization](#initialization-datamanagerprovider)
 - [Usage](#usage)
 - [Tracking Pageview Events](#tracking-pageview-events)
 - [Targeting Google Ads](#targeting-google-ads)
+- [Google Mobile Ads Next-Gen SDK](#google-mobile-ads-next-gen-sdk)
 - [Support](#support)
 - [License](#license)
 
@@ -25,6 +26,7 @@ To integrate this SDK into your project, you need:
 
 - Android 7.0 (API level 24) or above
 - A ProviderId
+- For ad targeting: `play-services-ads` 23.0.0 or newer, or the [Google Mobile Ads Next-Gen SDK](#google-mobile-ads-next-gen-sdk)
 
 ## Installation
 
@@ -183,6 +185,59 @@ adView.loadAd(adRequest);
 ```
 
 The ads loaded by Google Ads will now be targeted based on the IDX audiences.
+
+## Google Mobile Ads Next-Gen SDK
+
+### IDX SDK 2.7.0 or newer
+
+```gradle
+implementation 'com.dxmdp.android:datamanagerprovider:2.7.0'
+implementation 'com.dxmdp.android:adbuilder:2.7.0'
+```
+
+```java
+// DMPNextGenAdBuilder instead of DMPAdBuilder
+DMPNextGenAdBuilder dmpAdBuilder = new DMPNextGenAdBuilder(this, providerId, "My app name", "1.0.0");
+
+// The request builder of any ad format
+BannerAdRequest adRequest = dmpAdBuilder
+      .addIDXAudiences(new BannerAdRequest.Builder(adUnitId, adSize))
+      .build();
+```
+
+With the audiences of the current page:
+
+```java
+dmpAdBuilder.sendEventRequest(eventRequestProperties);
+
+// On a background thread: waits for the page view, up to 5 seconds
+BannerAdRequest adRequest = dmpAdBuilder
+      .addIDXAudiencesSync(new BannerAdRequest.Builder(adUnitId, adSize))
+      .build();
+```
+
+With `DMPWebViewConnector`:
+
+```java
+for (Map.Entry<String, String> parameter : webViewConnector.getCustomAdTargeting().entrySet()) {
+    builder.putCustomTargeting(parameter.getKey(), parameter.getValue());
+}
+```
+
+### Not recommended: IDX SDK 2.4.5 – 2.6.0
+
+```java
+// Instead of addIDXAudiences
+for (Map.Entry<String, String> parameter : dmpAdBuilder.getCustomAdTargeting().entrySet()) {
+    builder.putCustomTargeting(parameter.getKey(), parameter.getValue());
+}
+```
+
+```
+# ProGuard / R8 rules of your app
+-dontwarn com.google.android.gms.ads.AbstractAdRequestBuilder
+-dontwarn com.google.android.gms.ads.admanager.AdManagerAdRequest$Builder
+```
 
 ## Support
 
